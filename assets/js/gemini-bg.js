@@ -1,12 +1,14 @@
 /* ==========================================================================
-   Original WebGL2 + GLSL Interactive Gemini-Inspired Full-Screen Backdrop
+   Original WebGL2 + GLSL Interactive Gemini-Palette Milky Way Backdrop
    Features:
-   - Multi-lobe volumetric Gaussian gradient (light & dark mode aware)
-   - Analytically intersected 3D multi-faceted refractive prism crystal
-     with RGB chromatic dispersion, Fresnel bevel ridges & lens bloom
-   - Critically-damped pointer spring physics (3D tilt + volumetric follow)
-   - Multi-ring click/tap prismatic ripple wave & crystal cleavage pulse
-   - Ambient drifting starlight sparkles with pointer repulsion
+   - Diagonal sweeping Milky Way nebula band (domain-warped FBM star clouds,
+     luminous galactic core & soft cosmic dust lanes)
+   - 3-depth parallax starfield concentrated along the galactic plane +
+     delicate 4-point Gemini diamond sparkles
+   - Seamless Light Mode (airy celestial starlight mist) & Dark Mode
+     (deep midnight sapphire-indigo-cyan Milky Way)
+   - Critically-damped pointer spring physics (3D starfield parallax & glow)
+   - Multi-ring click/tap stardust ripple wave & luminous flash burst
    - Graceful Canvas 2D fallback + automatic tab-visibility pause
    ========================================================================== */
 
@@ -35,31 +37,6 @@
     uniform vec2  u_pointerVel;
     uniform vec4  u_taps[3];
 
-    const float PI = 3.14159265359;
-
-    // 14-plane sculpted 3D crystalline polyhedron (normals normalized, distances d)
-    const int NUM_PLANES = 14;
-    const vec4 CRYSTAL_PLANES[NUM_PLANES] = vec4[NUM_PLANES](
-      // Crown apex facets
-      vec4( 0.000,  0.960,  0.280, 0.50),
-      vec4( 0.000, -0.960, -0.280, 0.50),
-      // Upper crown bevels
-      vec4( 0.720,  0.540,  0.436, 0.44),
-      vec4(-0.720,  0.540,  0.436, 0.44),
-      vec4( 0.720,  0.540, -0.436, 0.44),
-      vec4(-0.720,  0.540, -0.436, 0.44),
-      // Mid-girdle crisp facets
-      vec4( 0.894,  0.050,  0.445, 0.42),
-      vec4(-0.894, -0.050,  0.445, 0.42),
-      vec4( 0.894, -0.050, -0.445, 0.42),
-      vec4(-0.894,  0.050, -0.445, 0.42),
-      // Lower pavilion facets
-      vec4( 0.660, -0.620,  0.424, 0.45),
-      vec4(-0.660, -0.620,  0.424, 0.45),
-      vec4( 0.660, -0.620, -0.424, 0.45),
-      vec4(-0.660, -0.620, -0.424, 0.45)
-    );
-
     mat2 rot2(float a) {
       float c = cos(a);
       float s = sin(a);
@@ -78,166 +55,165 @@
       return fract((p3.xx + p3.yz) * p3.zy);
     }
 
-    float gaussianLobe(vec2 p, vec2 center, vec2 radii) {
-      vec2 d = (p - center) / radii;
-      return exp(-dot(d, d));
+    float valueNoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      float a = hash12(i);
+      float b = hash12(i + vec2(1.0, 0.0));
+      float c = hash12(i + vec2(0.0, 1.0));
+      float d = hash12(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
     }
 
-    // Volumetric Gemini atmospheric backdrop (blends smoothly between light & dark palettes)
-    vec3 sampleBackdrop(vec2 uv, float aspect, float t, float dark, vec2 ptr) {
+    // Smooth 4-octave fractal Brownian motion for organic cosmic nebula clouds
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float amp = 0.52;
+      mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+      for (int i = 0; i < 4; i++) {
+        v += amp * valueNoise(p);
+        p = m * p * 2.04 + vec2(13.7, 9.2);
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    // Rotate screen coords into galactic-band frame (sweeping diagonal bottom-left -> top-right)
+    vec2 toGalacticCoords(vec2 p, vec2 ptrShift) {
+      vec2 g = rot2(-0.46) * (p + ptrShift);
+      // Gentle S-curve arch across the sky like a real Milky Way panorama
+      g.y += sin(g.x * 1.45 + 0.3) * 0.075;
+      return g;
+    }
+
+    // Render the volumetric Milky Way river + Gemini atmospheric glow
+    vec3 sampleMilkyWay(vec2 uv, float aspect, float t, float dark, vec2 ptr) {
       vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
       vec2 ptrP = (ptr - 0.5) * vec2(aspect, 1.0);
 
-      // Slow diagonal atmospheric drift
-      float w1 = sin(t * 0.24 + p.x * 1.4 - p.y * 1.1) * 0.06;
-      float w2 = cos(t * 0.19 - p.x * 1.1 + p.y * 1.5) * 0.06;
-      vec2 q = p + vec2(w1, w2);
+      vec2 g = toGalacticCoords(p, -ptrP * 0.06);
 
-      // Orbiting Gaussian light lobes
-      vec2 cBlue   = vec2(-0.34 + sin(t * 0.21) * 0.14,  0.18 + cos(t * 0.17) * 0.12) + ptrP * 0.09;
-      vec2 cIndigo = vec2( 0.36 + cos(t * 0.18) * 0.15,  0.22 + sin(t * 0.23) * 0.11) - ptrP * 0.07;
-      vec2 cCyan   = vec2( 0.28 + sin(t * 0.27) * 0.16, -0.26 + cos(t * 0.20) * 0.12) + ptrP * 0.11;
-      vec2 cViolet = vec2(-0.38 + cos(t * 0.22) * 0.12, -0.24 + sin(t * 0.19) * 0.14);
-      vec2 cBloom  = vec2( 0.18, 0.06) + ptrP * 0.24;
+      // Slow organic drift along the galactic river
+      vec2 flow = vec2(t * 0.022, -t * 0.008);
 
-      float lBlue   = gaussianLobe(q, cBlue,   vec2(0.76, 0.62));
-      float lIndigo = gaussianLobe(q, cIndigo, vec2(0.72, 0.58));
-      float lCyan   = gaussianLobe(q, cCyan,   vec2(0.68, 0.56));
-      float lViolet = gaussianLobe(q, cViolet, vec2(0.70, 0.60));
-      float lBloom  = gaussianLobe(p, cBloom,  vec2(0.46, 0.40));
+      // Two-stage domain warping for silky nebula wisps
+      float warp1 = fbm(g * vec2(1.75, 2.55) + flow);
+      float warp2 = fbm(g * vec2(2.85, 3.80) - flow * 0.8 + vec2(warp1 * 1.35, -warp1 * 0.9));
+      float dustNoise = fbm(g * vec2(3.60, 5.20) + vec2(warp2 * 1.1, warp1 * 0.8) + flow * 0.5);
 
-      // Light mode palette: luminous pearl-ice sky with Gemini sapphire, iris & aqua
-      vec3 lightCol = vec3(0.925, 0.948, 0.992);
-      lightCol = mix(lightCol, vec3(0.56, 0.74, 0.99), lBlue   * 0.52);
-      lightCol = mix(lightCol, vec3(0.66, 0.62, 0.99), lIndigo * 0.44);
-      lightCol = mix(lightCol, vec3(0.42, 0.86, 0.98), lCyan   * 0.46);
-      lightCol = mix(lightCol, vec3(0.76, 0.72, 0.99), lViolet * 0.36);
-      lightCol += vec3(0.10, 0.15, 0.22) * lBloom * 0.45;
+      // Galactic band cross-section envelopes
+      float coreBand  = exp(-pow(g.y / (0.21 + 0.07 * warp1), 2.0));
+      float wideHalo  = exp(-pow(g.y / (0.50 + 0.10 * warp2), 2.0));
+      float ridgeCore = exp(-pow((g.y + (warp2 - 0.5) * 0.14) / 0.085, 2.0));
 
-      // Dark mode palette: cosmic obsidian-sapphire with electric Gemini cobalt, violet & cyan
-      vec3 darkCol = vec3(0.028, 0.046, 0.105);
-      darkCol += vec3(0.08, 0.27, 0.68) * lBlue   * 0.85;
-      darkCol += vec3(0.24, 0.18, 0.62) * lIndigo * 0.78;
-      darkCol += vec3(0.03, 0.46, 0.64) * lCyan   * 0.72;
-      darkCol += vec3(0.18, 0.10, 0.44) * lViolet * 0.58;
-      darkCol += vec3(0.14, 0.34, 0.62) * lBloom  * 0.52;
+      // Subtle dark cosmic dust rift weaving along the Milky Way core
+      float dustRift = smoothstep(0.46, 0.78, dustNoise) * exp(-pow((g.y - 0.02) / 0.11, 2.0));
+
+      // Nebula density variations along the galactic length
+      float nebulaCloud = smoothstep(0.24, 0.84, warp2) * coreBand;
+      float cyanFilament = smoothstep(0.42, 0.88, warp1 * 0.65 + warp2 * 0.5) * coreBand;
+      float violetMist = smoothstep(0.30, 0.82, fbm(g * 2.1 - flow * 0.6 + 4.3)) * wideHalo;
+
+      // Soft pointer-following celestial bloom
+      float ptrBloom = exp(-dot(p - ptrP * 0.78, p - ptrP * 0.78) * 3.8);
+
+      // --- Dark Mode: Deep velvety cosmos + radiant Gemini blue/violet/cyan Milky Way ---
+      vec3 darkBase = mix(vec3(0.020, 0.032, 0.078), vec3(0.042, 0.068, 0.155), wideHalo * 0.75);
+      vec3 darkCol = darkBase;
+      darkCol += vec3(0.11, 0.30, 0.76) * wideHalo * (0.42 + 0.45 * warp1);
+      darkCol += vec3(0.30, 0.22, 0.74) * violetMist * 0.58;
+      darkCol += vec3(0.06, 0.56, 0.78) * cyanFilament * 0.65;
+      darkCol += vec3(0.28, 0.56, 0.98) * nebulaCloud * 0.55;
+      // Luminous pearl-silver starlight spine along the galactic center
+      darkCol += vec3(0.76, 0.88, 1.00) * ridgeCore * (0.28 + 0.36 * warp2);
+      // Carve subtle realistic dark interstellar dust rifts
+      darkCol *= (1.0 - dustRift * 0.38);
+      // Soft interactive cursor aura
+      darkCol += vec3(0.14, 0.34, 0.68) * ptrBloom * 0.32;
+
+      // --- Light Mode: Airy pearl-sky canvas + luminous pastel-sapphire Milky Way mist ---
+      vec3 lightBase = vec3(0.945, 0.956, 0.988);
+      vec3 lightCol = lightBase;
+      lightCol = mix(lightCol, vec3(0.72, 0.83, 0.99), wideHalo * (0.48 + 0.25 * warp1));
+      lightCol = mix(lightCol, vec3(0.76, 0.72, 0.99), violetMist * 0.44);
+      lightCol = mix(lightCol, vec3(0.56, 0.87, 0.99), cyanFilament * 0.46);
+      lightCol = mix(lightCol, vec3(0.42, 0.64, 0.98), nebulaCloud * 0.36);
+      // Luminous bright starlight ribbon in the center of the daytime galaxy
+      lightCol += vec3(0.12, 0.14, 0.18) * ridgeCore * (0.42 + 0.30 * warp2);
+      lightCol = mix(lightCol, lightCol * vec3(0.90, 0.93, 0.98), dustRift * 0.24);
+      lightCol += vec3(0.08, 0.13, 0.20) * ptrBloom * 0.34;
 
       return mix(lightCol, darkCol, dark);
     }
 
-    // 4-point Gemini sparkle micro-particles across 2 depth layers
-    vec3 renderSparkles(vec2 uv, float aspect, float t, float dark, vec2 ptr) {
+    // 3-depth parallax starfield concentrated along the Milky Way river
+    vec3 renderStarfield(vec2 uv, float aspect, float t, float dark, vec2 ptr, vec2 rippleShift, float rippleGlow) {
       vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
       vec2 ptrP = (ptr - 0.5) * vec2(aspect, 1.0);
-      vec3 acc = vec3(0.0);
+      vec3 stars = vec3(0.0);
 
-      for (int layer = 0; layer < 2; layer++) {
-        float scale = (layer == 0) ? 7.5 : 13.0;
-        float speed = (layer == 0) ? 0.045 : 0.025;
-        vec2 drift = vec2(t * speed, sin(t * 0.15 + float(layer) * 2.1) * 0.08);
-        vec2 lp = p * scale + drift;
-        vec2 cell = floor(lp);
-        vec2 f = fract(lp) - 0.5;
+      for (int layer = 0; layer < 3; layer++) {
+        float fl = float(layer);
+        // Layer 0: dense fine Milky Way star-dust; Layer 1: medium stars; Layer 2: hero Gemini sparkles
+        float gridScale  = (layer == 0) ? 28.0 : ((layer == 1) ? 14.5 : 7.2);
+        float parallax   = (layer == 0) ? 0.025 : ((layer == 1) ? 0.055 : 0.105);
+        float driftSpeed = (layer == 0) ? 0.010 : ((layer == 1) ? 0.020 : 0.034);
 
-        vec2 rnd = hash22(cell + float(layer) * 41.7);
-        if (rnd.x > 0.62) {
-          vec2 jitter = (rnd - 0.5) * 0.58;
-          vec2 worldPos = (cell + 0.5 + jitter - drift) / scale;
+        vec2 layerP = p - ptrP * parallax + rippleShift * (0.28 + fl * 0.18);
+        vec2 gBand = toGalacticCoords(layerP, vec2(0.0));
+        float bandDensity = exp(-pow(gBand.y / (layer == 0 ? 0.26 : 0.42), 2.0));
 
-          // Subtle pointer repulsion around cursor
-          vec2 toPtr = worldPos - ptrP;
+        vec2 drift = vec2(t * driftSpeed, -t * driftSpeed * 0.35);
+        vec2 sp = layerP * gridScale + drift;
+        vec2 cell = floor(sp);
+        vec2 f = fract(sp) - 0.5;
+
+        vec2 rnd = hash22(cell + fl * 73.19);
+        float rnd3 = hash12(cell * 1.37 + fl * 19.3);
+
+        // Concentrate stars organically along the Milky Way band while leaving gentle background stars
+        float threshold = mix(0.84, 0.36, bandDensity);
+        if (layer == 2) threshold = mix(0.92, 0.68, bandDensity);
+
+        if (rnd.x > threshold) {
+          vec2 jitter = (rnd - 0.5) * 0.64;
+
+          // Subtle kinetic cursor parting on nearer layers
+          vec2 worldStar = (cell + 0.5 + jitter - drift) / gridScale;
+          vec2 toPtr = worldStar - ptrP;
           float dPtr = length(toPtr);
-          vec2 repel = (dPtr > 0.001) ? (toPtr / dPtr) * exp(-dPtr * dPtr * 18.0) * 0.18 : vec2(0.0);
+          vec2 brush = (dPtr > 0.001)
+            ? (toPtr / dPtr) * exp(-dPtr * dPtr * 22.0) * (0.04 + fl * 0.045)
+            : vec2(0.0);
 
-          vec2 d = f - jitter - repel * scale * 0.25;
-          float twinkle = 0.55 + 0.45 * sin(t * (1.8 + rnd.y * 2.4) + rnd.x * 28.0);
+          vec2 d = f - jitter - brush * gridScale * 0.25;
+          float twinkle = 0.58 + 0.42 * sin(t * (1.4 + rnd.y * 2.8) + rnd3 * 42.0);
+          float sizeBoost = 0.65 + 0.85 * rnd3;
 
-          // Soft circular bokeh + crisp 4-point diamond glint
-          float dotGlow = exp(-dot(d, d) * 95.0);
-          float star = exp(-(abs(d.x) * 28.0 + abs(d.y) * 28.0)) * 0.85
-                     + exp(-(abs(d.x) * 65.0 + abs(d.y) * 9.0)) * 0.28
-                     + exp(-(abs(d.y) * 65.0 + abs(d.x) * 9.0)) * 0.28;
-
-          float intensity = (dotGlow * 0.55 + star * 0.65) * twinkle;
-          vec3 tint = mix(vec3(0.24, 0.52, 0.98), vec3(0.18, 0.82, 0.98), rnd.y);
-          vec3 sparkleCol = mix(tint * 0.65, mix(vec3(0.75, 0.88, 1.0), tint, 0.55), dark);
-          acc += sparkleCol * intensity * ((layer == 0) ? 0.52 : 0.34);
-        }
-      }
-      return acc;
-    }
-
-    // Analytical ray-convex-polyhedron intersection for razor-sharp 3D crystal facets
-    struct CrystalHit {
-      bool  hit;
-      float tNear;
-      float tFar;
-      vec3  nNear;
-      vec3  nFar;
-      float edgeGlow;
-    };
-
-    CrystalHit intersectCrystal(vec3 ro, vec3 rd) {
-      CrystalHit res;
-      res.hit = false;
-      float tNear = -1e5;
-      float tFar  =  1e5;
-      int nearIdx = -1;
-      vec3 nNear = vec3(0.0, 0.0, 1.0);
-      vec3 nFar  = vec3(0.0, 0.0, -1.0);
-
-      for (int i = 0; i < NUM_PLANES; i++) {
-        vec3 n = normalize(CRYSTAL_PLANES[i].xyz);
-        float d = CRYSTAL_PLANES[i].w;
-        float denom = dot(rd, n);
-        float num = d - dot(ro, n);
-
-        if (abs(denom) < 1e-6) {
-          if (num < 0.0) return res;
-        } else {
-          float t = num / denom;
-          if (denom < 0.0) {
-            if (t > tNear) {
-              tNear = t;
-              nNear = n;
-              nearIdx = i;
-            }
-          } else {
-            if (t < tFar) {
-              tFar = t;
-              nFar = n;
-            }
+          float core = exp(-dot(d, d) * (layer == 0 ? 185.0 : (layer == 1 ? 120.0 : 88.0)) / sizeBoost);
+          float spark = 0.0;
+          if (layer >= 1 && rnd3 > 0.45) {
+            // Crisp 4-point Gemini starlight spikes on brighter stars
+            float sx = exp(-(abs(d.x) * 58.0 + abs(d.y) * 9.5));
+            float sy = exp(-(abs(d.y) * 58.0 + abs(d.x) * 9.5));
+            float diag = exp(-(abs(d.x) * 26.0 + abs(d.y) * 26.0));
+            spark = (sx + sy) * 0.42 + diag * 0.55;
           }
+
+          float lum = (core + spark * (layer == 2 ? 0.95 : 0.45)) * twinkle * (1.0 + rippleGlow * 0.75);
+
+          // Natural star color temperatures tinted toward the Gemini sapphire-cyan-lavender spectrum
+          vec3 sTint = mix(vec3(0.76, 0.88, 1.00), vec3(0.48, 0.86, 1.00), rnd.y);
+          if (rnd3 > 0.78) sTint = mix(sTint, vec3(0.78, 0.70, 1.00), 0.65);
+
+          vec3 lightStarCol = mix(vec3(0.18, 0.46, 0.96), vec3(0.12, 0.72, 0.95), rnd.y);
+          vec3 finalCol = mix(lightStarCol * 0.78, sTint, dark);
+          float layerWeight = (layer == 0) ? 0.55 : ((layer == 1) ? 0.78 : 0.95);
+          stars += finalCol * lum * layerWeight * mix(0.68, 1.05, dark);
         }
       }
-
-      if (tNear < tFar && tFar > 0.0) {
-        res.hit = true;
-        res.tNear = max(tNear, 0.0);
-        res.tFar = tFar;
-        res.nNear = nNear;
-        res.nFar = nFar;
-
-        // Exact analytical distance to the nearest bevel ridge on the entry face
-        vec3 hitPos = ro + rd * res.tNear;
-        float minMargin = 10.0;
-        for (int i = 0; i < NUM_PLANES; i++) {
-          if (i == nearIdx) continue;
-          vec3 n = normalize(CRYSTAL_PLANES[i].xyz);
-          float margin = CRYSTAL_PLANES[i].w - dot(hitPos, n);
-          minMargin = min(minMargin, max(margin, 0.0));
-        }
-        res.edgeGlow = exp(-minMargin * 38.0);
-      }
-      return res;
-    }
-
-    // Rotate 3D point by yaw, pitch, roll
-    vec3 rotateCrystal(vec3 v, float yaw, float pitch, float roll) {
-      v.xy = rot2(roll) * v.xy;
-      v.yz = rot2(pitch) * v.yz;
-      v.xz = rot2(yaw) * v.xz;
-      return v;
+      return stars;
     }
 
     void main() {
@@ -245,10 +221,9 @@
       float aspect = u_res.x / max(u_res.y, 1.0);
       float t = u_time;
 
-      // Compute combined multi-ring click/tap ripples
+      // Multi-ring click/tap stardust ripples (up to 3 simultaneous)
       vec2 rippleOffset = vec2(0.0);
       float rippleLight = 0.0;
-      float rippleCrystalPulse = 0.0;
 
       for (int i = 0; i < 3; i++) {
         vec4 tap = u_taps[i];
@@ -258,127 +233,39 @@
           vec2 delta = (uv - tap.xy) * vec2(aspect, 1.0);
           float dist = length(delta);
           float onset = smoothstep(0.0, 0.045, age);
-          float front = age * 0.78;
-          float width = 0.048 + age * 0.042;
-          float decay = exp(-age * 1.45) * onset * strength;
+          float front = age * 0.76;
+          float width = 0.048 + age * 0.040;
+          float decay = exp(-age * 1.42) * onset * strength;
 
           float primary = exp(-pow((dist - front) / width, 2.0));
           float echoFront = max(0.0, front - 0.13);
-          float echo = exp(-pow((dist - echoFront) / (width * 0.85), 2.0)) * 0.42 * smoothstep(0.08, 0.25, age);
-          float flash = exp(-dot(delta, delta) / 0.022) * exp(-age * 4.6) * onset * strength;
+          float echo = exp(-pow((dist - echoFront) / (width * 0.85), 2.0)) * 0.42 * smoothstep(0.08, 0.24, age);
+          float flash = exp(-dot(delta, delta) / 0.020) * exp(-age * 4.5) * onset * strength;
 
           vec2 dir = delta / max(dist, 0.0005);
           float ring = (primary + echo) * decay;
-          rippleOffset += dir * ring * 0.032;
-          rippleLight += ring * 0.55 + flash * 0.75;
-          rippleCrystalPulse += (primary + flash) * decay;
+          rippleOffset += dir * ring * 0.028;
+          rippleLight += ring * 0.58 + flash * 0.72;
         }
       }
 
-      // Layer 1: Volumetric atmospheric backdrop with subtle chromatic ripple warp
-      vec3 bgR = sampleBackdrop(uv + rippleOffset * 1.18, aspect, t, u_dark, u_pointer);
-      vec3 bgG = sampleBackdrop(uv + rippleOffset * 1.00, aspect, t, u_dark, u_pointer);
-      vec3 bgB = sampleBackdrop(uv + rippleOffset * 0.82, aspect, t, u_dark, u_pointer);
+      // Layer 1: Sweeping Milky Way nebula with subtle chromatic ripple refraction
+      vec3 bgR = sampleMilkyWay(uv + rippleOffset * 1.16, aspect, t, u_dark, u_pointer);
+      vec3 bgG = sampleMilkyWay(uv + rippleOffset * 1.00, aspect, t, u_dark, u_pointer);
+      vec3 bgB = sampleMilkyWay(uv + rippleOffset * 0.84, aspect, t, u_dark, u_pointer);
       vec3 color = vec3(bgR.r, bgG.g, bgB.b);
 
-      // Luminous ripple ring highlight tint
-      vec3 rippleTint = mix(vec3(0.20, 0.52, 0.98), vec3(0.45, 0.86, 1.0), u_dark);
-      color += rippleTint * rippleLight * mix(0.28, 0.44, u_dark);
+      // Layer 2: 3-depth parallax starfield & Gemini diamond sparkles
+      color += renderStarfield(uv, aspect, t, u_dark, u_pointer, rippleOffset, rippleLight);
 
-      // Layer 2: Ambient starlight sparkles
-      color += renderSparkles(uv + rippleOffset * 0.5, aspect, t, u_dark, u_pointer);
+      // Luminous ripple ring shimmer
+      vec3 rippleTint = mix(vec3(0.22, 0.54, 0.98), vec3(0.48, 0.86, 1.00), u_dark);
+      color += rippleTint * rippleLight * mix(0.26, 0.42, u_dark);
 
-      // Layer 3: 3D Refractive Faceted Prism Crystal
-      // Frame crystal cleanly slightly right of center so it shines around & behind floating cards
-      vec2 crystalAnchor = vec2(0.15 * aspect, 0.02);
-      vec2 screenP = (uv - 0.5) * vec2(aspect, 1.0) - crystalAnchor;
-      screenP += rippleOffset * 0.35;
-
-      // Gentle levitation + pointer-reactive 3D tilt (with physical spring from JS)
-      vec2 ptrCentered = u_pointer - 0.5;
-      float floatY = sin(t * 0.65) * 0.032;
-      float floatX = cos(t * 0.42) * 0.022;
-
-      float yaw   = t * 0.22 - ptrCentered.x * 1.05 + u_pointerVel.x * 0.22;
-      float pitch = 0.22 + sin(t * 0.48) * 0.12 + ptrCentered.y * 0.85 - u_pointerVel.y * 0.22;
-      float roll  = -0.18 + sin(t * 0.31) * 0.06;
-
-      // Camera ray in crystal-local space
-      vec3 camRo = vec3(-floatX, -floatY, 2.35);
-      vec3 camRd = normalize(vec3(screenP * 1.18, -1.65));
-
-      vec3 localRo = rotateCrystal(camRo, yaw, pitch, roll);
-      vec3 localRd = normalize(rotateCrystal(camRd, yaw, pitch, roll));
-
-      // Soft ambient lens halo around the 3D crystal silhouette
-      float haloDist = length(screenP - vec2(floatX, floatY) * 0.5);
-      float crystalHalo = exp(-haloDist * haloDist * 5.2);
-      vec3 haloCol = mix(vec3(0.32, 0.60, 1.0), vec3(0.18, 0.48, 0.98), u_dark);
-      color += haloCol * crystalHalo * (0.20 + rippleCrystalPulse * 0.26);
-
-      CrystalHit hit = intersectCrystal(localRo, localRd);
-      if (hit.hit) {
-        vec3 nFront = hit.nNear;
-        vec3 nBack  = hit.nFar;
-        float thickness = clamp(hit.tFar - hit.tNear, 0.0, 1.5);
-
-        // Chromatic RGB refraction through crystal facets
-        float dispBoost = 1.0 + rippleCrystalPulse * 0.85;
-        vec3 refrR = refract(localRd, nFront, 1.0 / (1.42 + 0.04 * dispBoost));
-        vec3 refrG = refract(localRd, nFront, 1.0 / 1.50);
-        vec3 refrB = refract(localRd, nFront, 1.0 / (1.58 + 0.05 * dispBoost));
-
-        // Exit dispersion shift into backdrop sampling coordinates
-        vec2 uvR = uv + (refrR.xy - nBack.xy * 0.32) * (0.14 + thickness * 0.08);
-        vec2 uvG = uv + (refrG.xy - nBack.xy * 0.32) * (0.14 + thickness * 0.08);
-        vec2 uvB = uv + (refrB.xy - nBack.xy * 0.32) * (0.14 + thickness * 0.08);
-
-        vec3 envR = sampleBackdrop(uvR, aspect, t, u_dark, u_pointer);
-        vec3 envG = sampleBackdrop(uvG, aspect, t, u_dark, u_pointer);
-        vec3 envB = sampleBackdrop(uvB, aspect, t, u_dark, u_pointer);
-        vec3 refracted = vec3(envR.r, envG.g, envB.b);
-
-        // Internal subsurface gemstone absorption & iridescent caustic sheen
-        vec3 gemTint = mix(vec3(0.76, 0.88, 1.0), vec3(0.45, 0.72, 1.0), u_dark);
-        refracted *= mix(vec3(1.0), gemTint, clamp(thickness * 0.85, 0.0, 0.78));
-
-        // Internal caustic bands across angled facets
-        float caustic = pow(max(0.0, 0.5 + 0.5 * sin(dot(nFront + nBack, vec3(7.0, 5.0, 6.0)) + t * 0.9)), 3.0);
-        vec3 causticCol = mix(vec3(0.38, 0.65, 1.0), vec3(0.28, 0.86, 1.0), caustic);
-
-        // Fresnel + dual-key studio specular lighting
-        vec3 viewDir = -localRd;
-        float ndotv = clamp(dot(nFront, viewDir), 0.0, 1.0);
-        float fresnel = pow(1.0 - ndotv, 3.2);
-
-        vec3 keyLight = normalize(vec3(0.65, 0.85, 0.90));
-        vec3 rimLight = normalize(vec3(-0.80, -0.35, 0.55));
-        vec3 halfKey = normalize(keyLight + viewDir);
-        vec3 halfRim = normalize(rimLight + viewDir);
-
-        float specKey = pow(max(dot(nFront, halfKey), 0.0), 42.0);
-        float specRim = pow(max(dot(nFront, halfRim), 0.0), 18.0);
-        float facetDiff = 0.5 + 0.5 * dot(nFront, keyLight);
-
-        vec3 crystalCol = refracted * (0.86 + 0.24 * facetDiff);
-        crystalCol += causticCol * (0.16 + 0.22 * caustic + rippleCrystalPulse * 0.25);
-        crystalCol += mix(vec3(0.45, 0.68, 1.0), vec3(0.55, 0.88, 1.0), u_dark) * fresnel * (0.58 + rippleCrystalPulse * 0.35);
-        crystalCol += vec3(0.95, 0.98, 1.0) * specKey * 0.82;
-        crystalCol += vec3(0.42, 0.72, 1.0) * specRim * 0.42;
-
-        // Crisp glowing crystal bevel ridges
-        vec3 ridgeCol = mix(vec3(0.82, 0.92, 1.0), vec3(0.72, 0.94, 1.0), u_dark);
-        crystalCol += ridgeCol * hit.edgeGlow * (0.55 + rippleCrystalPulse * 0.55);
-
-        // Soft atmospheric depth blend so the crystal integrates ethereally into the background
-        float crystalAlpha = mix(0.76, 0.86, u_dark);
-        color = mix(color, crystalCol, crystalAlpha);
-      }
-
-      // Layer 4: Subtle 1px TPDF photographic film grain (eliminates gradient banding)
+      // Layer 3: Subtle 1px TPDF film grain (eliminates 8-bit banding cleanly)
       float g1 = hash12(gl_FragCoord.xy + fract(t * 0.07) * 19.0);
       float g2 = hash12(gl_FragCoord.xy * 1.13 + 7.31);
-      float tpdfGrain = (g1 + g2 - 1.0) * mix(0.016, 0.022, u_dark);
+      float tpdfGrain = (g1 + g2 - 1.0) * mix(0.015, 0.020, u_dark);
       color = clamp(color + tpdfGrain, 0.0, 1.0);
 
       fragColor = vec4(color, 1.0);
@@ -414,7 +301,6 @@
     return prog;
   }
 
-  // Critically damped 2D spring for silky physical inertia
   function stepSpring(state, targetX, targetY, omega, dt) {
     if (dt <= 0) return;
     const expTerm = Math.exp(-omega * dt);
@@ -445,10 +331,9 @@
     let targetDark = 0;
     let currentDark = 0;
 
-    const pointerTarget = { x: 0.56, y: 0.52 };
-    const pointerSpring = { x: 0.56, y: 0.52, vx: 0, vy: 0 };
+    const pointerTarget = { x: 0.55, y: 0.52 };
+    const pointerSpring = { x: 0.55, y: 0.52, vx: 0, vy: 0 };
 
-    // Ring buffer of 3 simultaneous click/tap ripples: [uvX, uvY, age, strength]
     const taps = [
       [0.5, 0.5, 10.0, 0.0],
       [0.5, 0.5, 10.0, 0.0],
@@ -551,20 +436,19 @@
       if (!ctx2d || !canvas) return;
       const w = canvas.width;
       const h = canvas.height;
-      const grad = ctx2d.createLinearGradient(0, 0, w, h);
+      const grad = ctx2d.createLinearGradient(0, h, w, 0);
       if (currentDark > 0.5) {
-        grad.addColorStop(0, "#081229");
-        grad.addColorStop(0.5, "#172b66");
-        grad.addColorStop(1, "#0b2e4d");
+        grad.addColorStop(0, "#060b1a");
+        grad.addColorStop(0.5, "#172d6e");
+        grad.addColorStop(1, "#0a2a47");
       } else {
-        grad.addColorStop(0, "#eef5ff");
+        grad.addColorStop(0, "#f1f5ff");
         grad.addColorStop(0.5, "#dbeafe");
         grad.addColorStop(1, "#e0f2fe");
       }
       ctx2d.fillStyle = grad;
       ctx2d.fillRect(0, 0, w, h);
 
-      // Draw gentle click ripples in 2D fallback
       for (let i = 0; i < taps.length; i++) {
         const tap = taps[i];
         if (tap[3] > 0.01 && tap[2] < 2.2) {
@@ -592,9 +476,8 @@
         elapsed += dt;
       }
 
-      // Smoothly transition light <-> dark palette
       currentDark += (targetDark - currentDark) * Math.min(1, dt * 6.0);
-      stepSpring(pointerSpring, pointerTarget.x, pointerTarget.y, 6.5, dt);
+      stepSpring(pointerSpring, pointerTarget.x, pointerTarget.y, 5.8, dt);
 
       for (let i = 0; i < taps.length; i++) {
         if (taps[i][3] > 0.0) {
@@ -640,7 +523,7 @@
     }
 
     function triggerWelcomePulse() {
-      taps[tapCursor] = [0.64, 0.52, 0.0, 0.9];
+      taps[tapCursor] = [0.58, 0.52, 0.0, 0.85];
       tapCursor = (tapCursor + 1) % taps.length;
     }
 
