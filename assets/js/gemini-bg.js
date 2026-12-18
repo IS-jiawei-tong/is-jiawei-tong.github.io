@@ -1,13 +1,11 @@
 /* ==========================================================================
-   Celestia 3D Spiral Galaxy Interactive Full-Screen Backdrop
-   Adapted from Celestia.html for non-intrusive webpage background usage:
-   - 5-layer canvas stack (sky, drifting stars, 40k+ particle WebGL 3D spiral
-     galaxy, click starburst/ripple effects, subtle film grain)
-   - Lazy initialization when enabled; automatic pause when disabled/hidden
-   - Preserves normal page scrolling, link clicking, and text selection
-   - Pointer move tilts 3D view & gently repels foreground stars; clicking
-     anywhere emits Celestia starlight ripple + 36 four-point starbursts;
-     dragging on open backdrop orbits the 3D galaxy (double-click resets)
+   Celestia 3D Spiral Galaxy Interactive Full-Screen Backdrop (Eco Silent Ed.)
+   Optimized for quiet laptop GPUs while preserving the full 3D spiral look:
+   - ~13.9k calibrated 3D spiral particles (3x lower overdraw, luminance-matched)
+   - Adaptive 30 FPS ambient / 45 FPS interactive pacing & capped 0.9x DPR
+   - Pre-baked offscreen glow sprites (eliminates per-frame CPU gradient churn)
+   - 4 lean canvas layers (no heavy full-screen soft-light grain composite)
+   - Lazy init + automatic pause when disabled or tab hidden
    ========================================================================== */
 
 (function () {
@@ -66,8 +64,8 @@
       ];
     }
 
-    // Diffuse interstellar gas
-    for (let i = 0; i < 5400; i++) {
+    // Diffuse interstellar gas (alpha compensated for 3.3x lower cloud count)
+    for (let i = 0; i < 1600; i++) {
       const [x, y, z, rad, arm, th] = spiral();
       const cl = 0.55 + 0.45 * Math.sin(rad * 45 + Math.cos(th * 8)) ** 2;
       const ci = tint(rad, arm, th);
@@ -75,32 +73,32 @@
         x,
         y,
         z,
-        0.022 + r() * 0.089 * (1.12 - 0.38 * rad),
+        0.024 + r() * 0.082 * (1.12 - 0.38 * rad),
         ci,
-        (0.037 + 0.048 * r()) * cl * Math.exp(-rad * 0.53) * (0.37 + 0.63 * Math.min(1, rad * 3.6)),
+        (0.068 + 0.088 * r()) * cl * Math.exp(-rad * 0.53) * (0.37 + 0.63 * Math.min(1, rad * 3.6)),
         0,
         r()
       );
     }
 
     // Dense narrow cloud lanes and knots
-    for (let i = 0; i < 4900; i++) {
+    for (let i = 0; i < 1500; i++) {
       const [x, y, z, rad, arm, th] = spiral();
       const cloud = 0.44 + 0.56 * Math.cos(th * 8.5 + rad * 44) ** 4;
       push(
         x,
         y,
         z,
-        0.005 + r() * 0.021,
+        0.006 + r() * 0.022,
         tint(rad, arm, th),
-        (0.044 + r() * 0.12) * cloud * (1 - 0.38 * rad) * (0.39 + 0.61 * Math.min(1, rad * 3.4)),
+        (0.08 + r() * 0.21) * cloud * (1 - 0.38 * rad) * (0.39 + 0.61 * Math.min(1, rad * 3.4)),
         0,
         r()
       );
     }
 
     // Central ellipsoidal bulge & compact nucleus
-    for (let i = 0; i < 1450; i++) {
+    for (let i = 0; i < 550; i++) {
       const rad = Math.min(0.55, Math.abs(ga()) * 0.128);
       const ang = r() * TAU;
       const z = ga() * 0.064 * (1 - rad);
@@ -109,16 +107,16 @@
         rad * Math.cos(ang),
         rad * Math.sin(ang),
         z,
-        0.011 + r() * 0.05,
+        0.012 + r() * 0.052,
         color,
-        (0.019 + 0.026 * r()) * Math.exp(-rad * 5),
+        (0.036 + 0.048 * r()) * Math.exp(-rad * 5),
         0,
         r()
       );
     }
 
     // Disc stars concentrated in spiral arms
-    for (let i = 0; i < 24000; i++) {
+    for (let i = 0; i < 8000; i++) {
       let [x, y, z, rad, arm, th] = spiral();
       if (i % 6 === 0) {
         rad = Math.sqrt(r()) * 1.04;
@@ -129,13 +127,13 @@
       }
       const col = tint(rad, arm, th);
       const bright = r();
-      let size = bright > 0.997 ? 0.015 : 0.001 + Math.pow(r(), 2.5) * 0.004;
-      if (rad < 0.2) size *= 0.75;
-      push(x, y, z, size, col, (0.18 + 0.65 * bright) * (1 - 0.32 * rad), bright > 0.997 ? 2 : 1, r());
+      let size = bright > 0.994 ? 0.015 : 0.0014 + Math.pow(r(), 2.4) * 0.0044;
+      if (rad < 0.2) size *= 0.78;
+      push(x, y, z, size, col, (0.26 + 0.72 * bright) * (1 - 0.3 * rad), bright > 0.994 ? 2 : 1, r());
     }
 
     // Bulge stars
-    for (let i = 0; i < 2000; i++) {
+    for (let i = 0; i < 700; i++) {
       const rad = Math.min(0.55, Math.abs(ga()) * 0.16);
       const ang = r() * TAU;
       const z = ga() * 0.078 * Math.exp(-rad * 3);
@@ -143,48 +141,48 @@
         rad * Math.cos(ang),
         rad * Math.sin(ang),
         z,
-        0.001 + 0.004 * r() ** 2,
+        0.0014 + 0.0042 * r() ** 2,
         [1, 0.78 + r() * 0.2, 0.62 + r() * 0.37],
-        0.25 + r() * 0.62,
+        0.34 + r() * 0.64,
         1,
         r()
       );
     }
 
     // Outer halo stars
-    for (let i = 0; i < 2200; i++) {
+    for (let i = 0; i < 700; i++) {
       const rad = 0.22 + Math.pow(r(), 0.65) * 1.03;
       const th = r() * TAU;
-      push(rad * Math.cos(th), rad * Math.sin(th), ga() * 0.052, 0.0015 + r() * 0.002, [0.44, 0.63, 1.0], 0.16 + r() * 0.38, 1, r());
+      push(rad * Math.cos(th), rad * Math.sin(th), ga() * 0.052, 0.0018 + r() * 0.0024, [0.44, 0.63, 1.0], 0.22 + r() * 0.44, 1, r());
     }
 
     // Diffuse inter-arm disc
-    for (let i = 0; i < 2700; i++) {
+    for (let i = 0; i < 750; i++) {
       const rad = Math.sqrt(r()) * 1.08;
       const theta = r() * TAU;
       push(
         rad * Math.cos(theta),
         rad * Math.sin(theta),
         ga() * 0.04,
-        0.046 + r() * 0.089,
+        0.046 + r() * 0.082,
         [0.24, 0.34, 0.91],
-        (0.013 + 0.021 * r()) * Math.exp(-rad * 1.3),
+        (0.025 + 0.038 * r()) * Math.exp(-rad * 1.3),
         0,
         r()
       );
     }
 
     // Bright hot stars on arms
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 75; i++) {
       const [x, y, z] = spiral();
-      push(x, y, z, 0.009 + r() * 0.018, [0.7, 0.9, 1.0], 0.43 + r() * 0.51, 2, r());
+      push(x, y, z, 0.009 + r() * 0.017, [0.7, 0.9, 1.0], 0.45 + r() * 0.5, 2, r());
     }
 
     // Galactic core glow
-    for (let i = 0; i < 26; i++) {
-      push(ga() * 0.026, ga() * 0.026, ga() * 0.012, 0.05 + r() * 0.11, [1, 0.93, 0.83], 0.035 + r() * 0.05, 0, r());
+    for (let i = 0; i < 20; i++) {
+      push(ga() * 0.026, ga() * 0.026, ga() * 0.012, 0.05 + r() * 0.11, [1, 0.93, 0.83], 0.045 + r() * 0.06, 0, r());
     }
-    push(0, 0, 0, 0.16, [1, 0.97, 0.9], 0.75, 2, 0.4);
+    push(0, 0, 0, 0.16, [1, 0.97, 0.9], 0.78, 2, 0.4);
     return new Float32Array(a);
   }
 
@@ -217,7 +215,7 @@ void main(){
  xy+=outward*.033*wave;
  gl_Position=vec4(xy*vec2(view.w,1.),0.,1.);
  float hw=pos.w*lens*view.z;
- gl_PointSize=max(1.,hw*height);
+ gl_PointSize=max(1.,min(72.,hw*height));
  float flicker=kind.x>.5?(.87+.13*sin(time*(1.2+kind.y*2.5)+kind.y*91.)):1.;
  C=vec4(color.rgb,color.a*flicker);
  F=kind;
@@ -252,6 +250,19 @@ void main(){
   const INTERACTIVE_SELECTOR =
     "a, button, input, textarea, select, .card, .pub-card, .profile-card, .award-row, .top-nav";
 
+  function makeGlowSprite(rgbStr) {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 64;
+    const ct = cv.getContext("2d");
+    const g = ct.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(" + rgbStr + ",1)");
+    g.addColorStop(0.45, "rgba(" + rgbStr + ",0.44)");
+    g.addColorStop(1, "rgba(" + rgbStr + ",0)");
+    ct.fillStyle = g;
+    ct.fillRect(0, 0, 64, 64);
+    return cv;
+  }
+
   const GeminiBackdrop = (function () {
     let initialized = false;
     let enabled = false;
@@ -266,7 +277,12 @@ void main(){
     let sky = null;
     let bg = null;
     let fx = null;
-    let grain = null;
+
+    // Pre-baked glow sprites to avoid per-frame CPU createRadialGradient churn
+    let glowBlue = null;
+    let glowIce = null;
+    let glowCore = null;
+    let glowWarm = null;
 
     let seed = 22789;
     function rnd() {
@@ -383,7 +399,7 @@ void main(){
       soft = cv.getContext("2d", { alpha: false });
       for (let j = 0; j < data.length; j += 10) {
         const k = data[j + 8];
-        const keep = k === 2 || (k === 0 ? (j / 10) % 3 === 0 : (j / 10) % 5 === 0);
+        const keep = k === 2 || (k === 0 ? (j / 10) % 2 === 0 : (j / 10) % 3 === 0);
         if (keep) lite.push(j);
       }
       const colors = [
@@ -394,21 +410,18 @@ void main(){
         [193, 224, 255],
       ];
       for (const c of colors) {
-        const scv = document.createElement("canvas");
-        scv.width = scv.height = 64;
-        const ct = scv.getContext("2d");
-        const g = ct.createRadialGradient(32, 32, 0, 32, 32, 32);
-        g.addColorStop(0, "rgb(" + c.join(",") + ")");
-        g.addColorStop(0.37, "rgba(" + c.join(",") + ",.54)");
-        g.addColorStop(0.78, "rgba(" + c.join(",") + ",.06)");
-        g.addColorStop(1, "rgba(" + c.join(",") + ",0)");
-        ct.fillStyle = g;
-        ct.fillRect(0, 0, 64, 64);
-        sprites.push(scv);
+        sprites.push(makeGlowSprite(c.join(",")));
       }
     }
 
-    function glow(c, x, y, r, col, alpha, ratio = 1) {
+    function stampGlow(c, sprite, x, y, r, alpha) {
+      if (r <= 0 || alpha <= 0.005 || !sprite) return;
+      c.globalAlpha = clamp(alpha);
+      c.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+      c.globalAlpha = 1;
+    }
+
+    function paintStaticSkyGlow(c, x, y, r, col, alpha, ratio = 1) {
       if (r <= 0 || alpha <= 0) return;
       c.save();
       c.translate(x, y);
@@ -445,18 +458,19 @@ void main(){
       W = Math.max(1, window.innerWidth);
       H = Math.max(1, window.innerHeight);
       U = min(W, H);
-      D = min(window.devicePixelRatio || 1, 2, sqrt(3800000 / W / H));
+      // Cap 2D overlay at 1.0x and WebGL galaxy at 0.9x for dramatic GPU power savings
+      D = min(window.devicePixelRatio || 1, 1.0);
       R = U * 0.48;
 
-      for (const c of [sky, bg, fx, grain]) {
+      for (const c of [sky, bg, fx]) {
         c.canvas.width = Math.round(W * D);
         c.canvas.height = Math.round(H * D);
         c.setTransform(D, 0, 0, D, 0, 0);
       }
 
-      const gd = min(D, 1.55, sqrt(2500000 / W / H));
-      surface.width = Math.round(W * gd);
-      surface.height = Math.round(H * gd);
+      const gd = min(window.devicePixelRatio || 1, 0.9, sqrt(1350000 / W / H));
+      surface.width = Math.max(1, Math.round(W * gd));
+      surface.height = Math.max(1, Math.round(H * gd));
       if (gl) gl.viewport(0, 0, surface.width, surface.height);
       else if (soft) soft.setTransform(gd, 0, 0, gd, 0, 0);
 
@@ -466,36 +480,28 @@ void main(){
       );
       sky.fillStyle = g;
       sky.fillRect(0, 0, W, H);
-      glow(sky, W * 0.94, H * 0.045, W * 0.54, "95,183,239", 0.52, (H / W) * 1.3);
-      glow(sky, W * 0.13, H * 0.12, W * 0.49, "58,77,166", 0.5, (H / W) * 1.1);
-      glow(sky, W * 0.84, H * 0.92, W * 0.43, "13,58,140", 0.65, (H / W) * 1.6);
-      glow(sky, W * 0.28, H * 0.95, W * 0.6, "0,4,24", 0.67, (H / W) * 1.3);
-      glow(sky, W * 0.5, H * 0.5, R * 1.75, "43,42,111", 0.31);
-
-      const img = grain.createImageData(grain.canvas.width, grain.canvas.height);
-      for (let i = 0; i < img.data.length; i += 4) {
-        const val = Math.random() * 255;
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = val;
-        img.data[i + 3] = 255;
-      }
-      grain.putImageData(img, 0, 0);
+      paintStaticSkyGlow(sky, W * 0.94, H * 0.045, W * 0.54, "95,183,239", 0.52, (H / W) * 1.3);
+      paintStaticSkyGlow(sky, W * 0.13, H * 0.12, W * 0.49, "58,77,166", 0.5, (H / W) * 1.1);
+      paintStaticSkyGlow(sky, W * 0.84, H * 0.92, W * 0.43, "13,58,140", 0.65, (H / W) * 1.6);
+      paintStaticSkyGlow(sky, W * 0.28, H * 0.95, W * 0.6, "0,4,24", 0.67, (H / W) * 1.3);
+      paintStaticSkyGlow(sky, W * 0.5, H * 0.5, R * 1.75, "43,42,111", 0.31);
 
       seed = 23947;
       stars = [];
-      for (let i = 0; i < clamp(Math.round((W * H) / 13000), 48, 148); i++) {
+      for (let i = 0; i < clamp(Math.round((W * H) / 18000), 36, 92); i++) {
         let x, y;
-        for (let j = 0; j < 38; j++) {
+        for (let j = 0; j < 28; j++) {
           x = rnd();
           y = rnd();
-          if (stars.every((p) => hypot((x - p.x) * W, (y - p.y) * H) > 0.047 * U)) break;
+          if (stars.every((p) => hypot((x - p.x) * W, (y - p.y) * H) > 0.052 * U)) break;
         }
         const z = rnd();
-        const large = i % 13 === 5;
+        const large = i % 11 === 4;
         stars.push({
           x,
           y,
           z,
-          r: (large ? 5.6 + 2.9 * rnd() : 1.8 + z * 2.7) * clamp(U / 730, 0.73, 1.29),
+          r: (large ? 5.6 + 2.8 * rnd() : 1.8 + z * 2.6) * clamp(U / 730, 0.75, 1.25),
           phase: rnd() * TAU,
           large,
         });
@@ -504,14 +510,14 @@ void main(){
     }
 
     function tap(x, y) {
-      const pieces = Array.from({ length: 36 }, (_, i) => ({
-        a: ((i + 0.8 * rnd()) * TAU) / 36,
+      const pieces = Array.from({ length: 28 }, (_, i) => ({
+        a: ((i + 0.8 * rnd()) * TAU) / 28,
         v: 0.1 + 0.65 * rnd(),
-        r: 1.4 + rnd() * 4.6,
+        r: 1.5 + rnd() * 4.5,
         k: rnd(),
       }));
       bursts.push({ x, y, t: now, pieces });
-      if (bursts.length > 5) bursts.shift();
+      if (bursts.length > 4) bursts.shift();
       dirty = true;
     }
 
@@ -538,7 +544,6 @@ void main(){
         moved = 0;
         state.velX = state.velY = 0;
       } else {
-        // Clicking anywhere on cards still triggers a subtle Celestia starlight ripple!
         tap(e.clientX, e.clientY);
       }
     }
@@ -687,8 +692,13 @@ void main(){
     function frame(stamp) {
       if (!enabled) return;
       rafId = window.requestAnimationFrame(frame);
-      if (last && stamp - lastDraw < (gl ? 15 : 29)) return;
-      const dt = last ? min(0.06, (stamp - last) * 0.001) : 0.016;
+
+      // Adaptive FPS: 30 FPS ambient (32ms) for silent GPU, 45 FPS (22ms) during active ripple/drag
+      const isInteractive = state.held || bursts.length > 0;
+      const minInterval = gl ? (isInteractive ? 22 : 33) : 40;
+      if (last && stamp - lastDraw < minInterval) return;
+
+      const dt = last ? min(0.06, (stamp - last) * 0.001) : 0.033;
       last = lastDraw = stamp;
       now += dt;
       const still = reduce ? reduce.matches : false;
@@ -736,8 +746,8 @@ void main(){
 
       const mx = ((s.x + 1) * W) / 2;
       const my = ((s.y + 1) * H) / 2;
-      glow(bg, W / 2 + cx, H / 2 - cy, R * 1.2, "55,78,186", 0.12);
-      if (s.inside) glow(bg, mx, my, R * 0.41, "103,169,248", 0.12);
+      stampGlow(bg, glowBlue, W / 2 + cx, H / 2 - cy, R * 1.15, 0.12);
+      if (s.inside) stampGlow(bg, glowIce, mx, my, R * 0.38, 0.11);
 
       for (const p of stars) {
         let x = ((p.x + t * (0.0008 + 0.0012 * p.z)) % 1) * W + cos(t * 0.33 + p.phase) * 8 - s.x * p.z * 21;
@@ -762,14 +772,14 @@ void main(){
         const edge = clamp((hypot(x - W / 2, y - H / 2) / (R * s.z) - 0.35) * 3, 0.2, 1);
         alpha *= edge;
         r *= 1 + 0.17 * sin(t * 1.25 + p.phase) + extra * 1.5;
-        if (p.large || extra > 0.28) glow(bg, x, y, r * 2.5, "154,216,255", 0.3 * alpha);
+        if (p.large || extra > 0.28) stampGlow(bg, glowIce, x, y, r * 2.5, 0.28 * alpha);
         four(bg, x, y, r, alpha + extra * 0.52, 0.1 * sin(t * 0.62 + p.phase) + extra * 0.39, 0.83);
       }
 
       const X = W / 2 + cx;
       const Y = H / 2 - cy;
-      glow(fx, X, Y, R * state.z * 0.28, "170,194,255", 0.15);
-      glow(fx, X, Y, R * state.z * 0.11, "255,222,187", 0.18);
+      stampGlow(fx, glowCore, X, Y, R * state.z * 0.28, 0.15);
+      stampGlow(fx, glowWarm, X, Y, R * state.z * 0.11, 0.18);
       four(fx, X, Y, R * state.z * 0.12, 0.43 + 0.14 * sin(t * 0.9), 0.04, 0.42);
 
       for (const b of bursts) {
@@ -777,24 +787,15 @@ void main(){
         const h = age / 1.6;
         const kFade = 1 - h;
         const br = age * U * 0.525;
-        glow(fx, b.x, b.y, U * (0.065 + 0.14 * h), "167,218,255", 0.38 * kFade ** 3);
+        stampGlow(fx, glowIce, b.x, b.y, U * (0.065 + 0.14 * h), 0.36 * kFade ** 3);
         for (let j = 0; j < 2; j++) {
           const rr = br - j * U * 0.05;
           if (rr <= 0) continue;
-          const width = 0.031 * U;
-          const gr = fx.createRadialGradient(b.x, b.y, max(0, rr - width), b.x, b.y, rr + width);
-          for (const [f, a] of [
-            [0, 0],
-            [0.38, 0.07],
-            [0.49, 0.17],
-            [0.506, 0.39],
-            [0.55, 0.13],
-            [1, 0],
-          ]) {
-            gr.addColorStop(f, "rgba(176,222,255," + a * kFade * kFade * (j ? 0.39 : 1) + ")");
-          }
-          fx.fillStyle = gr;
-          fx.fillRect(b.x - rr - width, b.y - rr - width, 2 * (rr + width), 2 * (rr + width));
+          fx.beginPath();
+          fx.arc(b.x, b.y, rr, 0, TAU);
+          fx.strokeStyle = "rgba(176,222,255," + (0.42 * kFade * kFade * (j ? 0.42 : 1)) + ")";
+          fx.lineWidth = (j ? 1.5 : 2.6) + h * 1.5;
+          fx.stroke();
         }
         for (const p of b.pieces) {
           const pr = U * p.v * (1 - exp(-age * 2.7)) * 0.75;
@@ -818,15 +819,18 @@ void main(){
       const starsCv = document.getElementById("celestiaStars");
       surface = document.getElementById("celestiaGalaxy");
       const fxCv = document.getElementById("celestiaEffects");
-      const grainCv = document.getElementById("celestiaGrain");
-      if (!skyCv || !starsCv || !surface || !fxCv || !grainCv) return;
+      if (!skyCv || !starsCv || !surface || !fxCv) return;
 
       initialized = true;
       data = buildGalaxyData();
       sky = skyCv.getContext("2d");
       bg = starsCv.getContext("2d");
       fx = fxCv.getContext("2d");
-      grain = grainCv.getContext("2d");
+
+      glowBlue = makeGlowSprite("55,78,186");
+      glowIce = makeGlowSprite("154,216,255");
+      glowCore = makeGlowSprite("170,194,255");
+      glowWarm = makeGlowSprite("255,222,187");
 
       startWebGL();
       resize();
@@ -855,9 +859,7 @@ void main(){
     }
 
     return {
-      setDark() {
-        // Celestia's cosmic sky works across both light frosted cards and dark glass cards
-      },
+      setDark() {},
       setEnabled(nextEnabled, withPulse) {
         enabled = !!nextEnabled;
         if (enabled) {
