@@ -71,6 +71,9 @@
       themeIcon.classList.toggle("fa-sun", isDark);
       themeIcon.classList.toggle("fa-moon", !isDark);
     }
+    if (window.GeminiBackdrop) {
+      window.GeminiBackdrop.setDark(isDark);
+    }
     localStorage.setItem("theme", isDark ? "dark" : "light");
   }
 
@@ -82,6 +85,45 @@
     themeToggle.addEventListener("click", function () {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       applyTheme(!isDark);
+    });
+  }
+
+  /* ─── Interactive Full-Screen Gemini Backdrop Toggle ───────────────────── */
+  const geminiBgToggle = document.getElementById("geminiBgToggle");
+
+  function updateGeminiTooltip(lang, isActive) {
+    if (!geminiBgToggle) return;
+    if (lang === "zh") {
+      geminiBgToggle.title = isActive ? "切回经典海浪背景" : "开启 Gemini 全屏动态交互背景";
+    } else {
+      geminiBgToggle.title = isActive
+        ? "Switch back to classic ocean banner"
+        : "Enable interactive full-screen Gemini backdrop";
+    }
+  }
+
+  function applyGeminiMode(isActive, withPulse) {
+    document.body.classList.toggle("gemini-mode", isActive);
+    if (geminiBgToggle) {
+      geminiBgToggle.classList.toggle("active", isActive);
+      geminiBgToggle.setAttribute("aria-pressed", String(isActive));
+    }
+    if (window.GeminiBackdrop) {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      window.GeminiBackdrop.setDark(isDark);
+      window.GeminiBackdrop.setEnabled(isActive, !!withPulse);
+    }
+    localStorage.setItem("geminiBackdrop", isActive ? "on" : "off");
+    updateGeminiTooltip(localStorage.getItem("lang") || "en", isActive);
+  }
+
+  const savedGemini = localStorage.getItem("geminiBackdrop") === "on";
+  applyGeminiMode(savedGemini, false);
+
+  if (geminiBgToggle) {
+    geminiBgToggle.addEventListener("click", function () {
+      const next = !document.body.classList.contains("gemini-mode");
+      applyGeminiMode(next, true);
     });
   }
 
@@ -98,6 +140,7 @@
     }
     document.documentElement.lang = resolved === "en" ? "en" : "zh-CN";
     localStorage.setItem("lang", resolved);
+    updateGeminiTooltip(resolved, document.body.classList.contains("gemini-mode"));
   }
 
   applyLang(localStorage.getItem("lang") || "en");

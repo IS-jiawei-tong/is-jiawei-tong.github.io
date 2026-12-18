@@ -198,6 +198,99 @@ a:hover {
   transform: translateY(-1px);
 }
 
+.gemini-toggle {
+  position: relative;
+}
+
+.gemini-spark-svg {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.gemini-toggle:hover .gemini-spark-svg {
+  transform: rotate(22deg) scale(1.1);
+}
+
+.gemini-toggle.active {
+  border-color: rgba(79, 110, 247, 0.65);
+  background: var(--gemini-gradient-soft);
+  box-shadow: 0 0 0 2px rgba(79, 110, 247, 0.16), 0 0 18px rgba(59, 130, 246, 0.42);
+}
+
+.gemini-toggle.active .gemini-spark-svg {
+  transform: rotate(45deg) scale(1.08);
+  filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.55));
+}
+
+/* ─── Full-Screen Interactive Gemini Backdrop Mode ───────────────────────── */
+
+.gemini-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+body.gemini-mode .gemini-canvas {
+  opacity: 1;
+}
+
+body.gemini-mode {
+  background-color: transparent;
+}
+
+body.gemini-mode .hero-banner {
+  opacity: 0;
+  height: 92px;
+  pointer-events: none;
+}
+
+body.gemini-mode .page-shell {
+  margin-top: -58px;
+}
+
+body.gemini-mode .top-nav {
+  background: rgba(244, 248, 255, 0.62);
+  border-bottom-color: rgba(59, 130, 246, 0.14);
+}
+
+[data-theme="dark"] body.gemini-mode .top-nav {
+  background: rgba(10, 16, 34, 0.58);
+  border-bottom-color: rgba(129, 140, 248, 0.2);
+}
+
+body.gemini-mode .profile-card,
+body.gemini-mode .card,
+body.gemini-mode .pub-card,
+body.gemini-mode .award-row {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 10px 34px rgba(26, 115, 232, 0.12);
+}
+
+[data-theme="dark"] body.gemini-mode .profile-card,
+[data-theme="dark"] body.gemini-mode .card,
+[data-theme="dark"] body.gemini-mode .pub-card,
+[data-theme="dark"] body.gemini-mode .award-row {
+  background: rgba(15, 22, 42, 0.7);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border-color: rgba(129, 140, 248, 0.26);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.42);
+}
+
+body.gemini-mode .site-footer {
+  position: relative;
+  z-index: 2;
+  border-top-color: rgba(59, 130, 246, 0.18);
+}
+
 /* ─── Hero Banner ────────────────────────────────────────────────────────── */
 
 .hero-banner {
@@ -209,6 +302,7 @@ a:hover {
   background-size: cover;
   background-position: center 58%;
   overflow: hidden;
+  transition: opacity 0.45s ease, height 0.45s ease;
 }
 
 .hero-banner::after {
@@ -231,6 +325,7 @@ a:hover {
   grid-template-columns: 344px minmax(0, 1fr);
   gap: 48px;
   align-items: start;
+  transition: margin-top 0.45s ease;
 }
 
 /* ─── Sticky Profile Sidebar ─────────────────────────────────────────────── */
