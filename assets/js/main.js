@@ -94,11 +94,11 @@
   function updateGeminiTooltip(lang, isActive) {
     if (!geminiBgToggle) return;
     if (lang === "zh") {
-      geminiBgToggle.title = isActive ? "切回经典海浪背景" : "开启 Gemini 全屏动态交互背景";
+      geminiBgToggle.title = isActive ? "切回经典海浪背景" : "开启 Celestia 3D 交互银河背景";
     } else {
       geminiBgToggle.title = isActive
         ? "Switch back to classic ocean banner"
-        : "Enable interactive full-screen Gemini backdrop";
+        : "Enable interactive 3D Celestia galaxy backdrop";
     }
   }
 
