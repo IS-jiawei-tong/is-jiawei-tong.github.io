@@ -1,0 +1,47 @@
+# Jiawei Tong (童嘉伟)
+
+> Official personal academic homepage of **Jiawei Tong**, Ph.D. Candidate in Information Systems at the University of Melbourne, Australia.
+
+- **Official Website:** https://jiaweitong.io/
+- **Email:** jiawei.tong.1@unimelb.edu.au
+- **Affiliation:** University of Melbourne, Melbourne, Australia (Ph.D. Candidate in Information Systems, Mar 2024 – Expected Sep 2027)
+- **Google Scholar:** https://scholar.google.com/citations?user=OdmybIkAAAAJ&hl=en
+- **ORCID:** https://orcid.org/0009-0004-1548-5888
+- **LinkedIn:** https://www.linkedin.com/in/jiawei-vincent-tong-32442018b/
+- **CV:** Available upon email request.
+
+## Research Interests
+- AI Accountability
+- Explainable AI (XAI)
+- Responsible AI Governance
+- Human–AI Interaction & Human–AI Teaming
+- Behavioural Information Systems
+
+## Education
+- **Doctor of Philosophy (Ph.D.) in Information Systems**, University of Melbourne (Mar 2024 – Expected Sep 2027)
+- **Master of Information Systems (Research Specialization)**, University of Melbourne (Feb 2022 – Dec 2023)
+- **Bachelor of Information Technology (Majoring in Business Information Systems)**, Monash University (Jul 2018 – Dec 2021)
+
+## Selected Manuscripts Under Review
+- **Jiawei Tong**, J. Marx, T. Cui, & O. Turel. *When Detection Becomes Evaluation: How AI-Source Cues Contaminate Judgments of Creative Work.* Under Review at *Information & Management*.
+- L. Yue, M. M. Yang, **Jiawei Tong**, T. Cui, T. Yang, & X. Luo. *From Data Silos to AI-Enabled Information Infrastructure: A Technology Affordance Perspective on Strategic Orchestration for Improved Decision-Making.* Under Review at *Decision Support Systems*.
+
+## Refereed Conference Proceedings
+- **Jiawei Tong**, Y. Zhu, J. Marx, T. Cui, L. Liu, & O. Turel (2026, Forthcoming). *Friend or Challenger? Designing Pedagogical AI for Learning Engagement and Outcomes.* ACIS 2026 Proceedings.
+- **Jiawei Tong**, F. Sun, H. Rao, & J. Marx (2025). *"Better Questions, Better Care?" The Role of Patient Inquiry Quality and Delivery Models in Asynchronous Online Health Interactions.* ACIS 2025 Proceedings. https://aisel.aisnet.org/acis2025/69
+- **Jiawei Tong**, J. Marx, T. Cui, & O. Turel (2025). *Understanding AI Accountability Implementation in Organizations: Insights from a Chinese Commercial Bank.* PACIS 2025 Proceedings. https://aisel.aisnet.org/pacis2025/it_strategy/it_strategy/5
+- **Jiawei Tong**, J. Marx, T. Cui, & O. Turel (2025). *Bridging the AI Accountability Gap: The Role of Collaboration Paradigms and Reason-Responsiveness.* ECIS 2025 Proceedings. https://aisel.aisnet.org/ecis2025/human_ai/human_ai/2
+- **Jiawei Tong**, J. Marx, O. Turel, & T. Cui (2024). *Combatting Deepfake Misinformation on Social Media: A Scoping Review and Research Agenda.* ACIS 2024 Proceedings. https://aisel.aisnet.org/acis2024/25
+- D. Mou, T. Cui, K. Holtta-Otto, B. Du, & **Jiawei Tong** (2024). *Effective Stereotypical Bias Detection: The Impact of Human-AI Collaboration Modes on Human Reliance on AI Recommendation.* ACIS 2024 Proceedings. https://aisel.aisnet.org/acis2024/146
+- **Jiawei Tong**, T. Cui, O. Turel, B. Du, & H. Cheng (2023). *The Effects of Anthropomorphism and Explanation Types on User Perception and Acceptance: Implications for Explainable AI.* ACIS 2023 Proceedings. https://aisel.aisnet.org/acis2023/42
+
+## Teaching Experience
+- **Academic Supervisor**, Information Systems Capstone Project (ISYS90119), University of Melbourne (Feb 2026 – Nov 2026):
+  - Semester 2, 2026: Supervised 34 postgraduate students partnering with an Australian AI start-up to build an AI-enabled talent marketplace.
+  - Semester 1, 2026: Supervised 15 postgraduate students working with an Australian telehealth provider to design and build a Business Intelligence dashboard.
+
+## Academic Service & Honours
+- **Reviewer:** ECIS (2026), ICIS (2026), PACIS (2026), Internet Research (2026), Humanities & Social Sciences Communications (2026), HICSS (2025), Information & Management (2024, 2025), ACIS (2024, 2025).
+- **Workshop:** Selected Participant, PACIS 2025 Information Systems Research (ISR) Workshop (Jul 2025, Kuala Lumpur).
+- **Membership:** Doctoral Member, Association for Information Systems (AIS), Mar 2024 – Mar 2026.
+- **Scholarships:** Melbourne Research Scholarship (2023), Melbourne Graduate Scholarship (2021), Monash Information Technology International Merit Scholarship (2018).

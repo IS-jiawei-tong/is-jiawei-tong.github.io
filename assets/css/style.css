@@ -90,40 +90,40 @@ a:hover {
   flex-shrink: 0;
 }
 
-.icon-btn .svg-icon {
-  width: 16px;
-  height: 16px;
-  vertical-align: 0;
-}
-
 .social-icons .svg-icon {
-  width: 19px;
-  height: 19px;
+  width: 17.5px;
+  height: 17.5px;
   vertical-align: 0;
 }
 
-.copy-btn .svg-icon {
-  width: 13.5px;
-  height: 13.5px;
-  vertical-align: 0;
-}
-
-.cv-request-btn .svg-icon {
+.icon-btn .svg-icon {
   width: 15px;
   height: 15px;
   vertical-align: 0;
 }
 
-.pub-action-link .svg-icon,
-.bib-btn .svg-icon {
+.copy-btn .svg-icon {
   width: 12.5px;
   height: 12.5px;
   vertical-align: 0;
 }
 
+.cv-request-btn .svg-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: 0;
+}
+
+.pub-action-link .svg-icon,
+.bib-btn .svg-icon {
+  width: 12px;
+  height: 12px;
+  vertical-align: 0;
+}
+
 .award-icon .svg-icon {
-  width: 17px;
-  height: 17px;
+  width: 15.5px;
+  height: 15.5px;
   vertical-align: 0;
 }
 
