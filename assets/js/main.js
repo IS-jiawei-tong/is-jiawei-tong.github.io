@@ -63,13 +63,13 @@
 
   /* ─── Theme Toggle ─────────────────────────────────────────────────────── */
   const themeToggle = document.getElementById("themeToggle");
-  const themeIcon = themeToggle ? themeToggle.querySelector("i") : null;
+  const themeIconUse = themeToggle ? themeToggle.querySelector("use") : null;
+  const CHECK_ICON = '<svg class="svg-icon" aria-hidden="true"><use href="#icon-check"/></svg>';
 
   function applyTheme(isDark) {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    if (themeIcon) {
-      themeIcon.classList.toggle("fa-sun", isDark);
-      themeIcon.classList.toggle("fa-moon", !isDark);
+    if (themeIconUse) {
+      themeIconUse.setAttribute("href", isDark ? "#icon-sun" : "#icon-moon");
     }
     if (window.GeminiBackdrop) {
       window.GeminiBackdrop.setDark(isDark);
@@ -186,7 +186,8 @@
         const lang = localStorage.getItem("lang") || "en";
         const orig = copyEmailBtn.innerHTML;
         copyEmailBtn.innerHTML =
-          '<i class="fa-solid fa-check"></i><span>' +
+          CHECK_ICON +
+          "<span>" +
           (lang === "zh" ? "已复制" : "Copied") +
           "</span>";
         setTimeout(function () {
@@ -205,7 +206,7 @@
         const lang = localStorage.getItem("lang") || "en";
         const orig = btn.innerHTML;
         btn.innerHTML =
-          '<i class="fa-solid fa-check"></i> ' + (lang === "zh" ? "已复制 BibTeX" : "Copied BibTeX");
+          CHECK_ICON + " " + (lang === "zh" ? "已复制 BibTeX" : "Copied BibTeX");
         setTimeout(function () {
           btn.innerHTML = orig;
         }, 1800);

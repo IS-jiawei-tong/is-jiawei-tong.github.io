@@ -16,14 +16,58 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <script src="assets/js/gemini-bg.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231">
+  <script src="assets/js/gemini-bg.js?v=20261231" defer></script>
+  <script src="assets/js/main.js?v=20261231" defer></script>
 </head>
 <body>
+  <!-- ── Inline SVG Icon Sprite (Zero CDN Latency) ──────────────────────── -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l5 5 10-11"/>
+      </symbol>
+      <symbol id="icon-envelope-solid" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M3 6.75A2.75 2.75 0 0 1 5.75 4h12.5A2.75 2.75 0 0 1 21 6.75v.44l-9 5.62-9-5.62v-.44Zm0 2.58v7.92A2.75 2.75 0 0 0 5.75 20h12.5A2.75 2.75 0 0 0 21 17.25V9.33l-8.47 5.29a1 1 0 0 1-1.06 0L3 9.33Z"/>
+      </symbol>
+      <symbol id="icon-envelope-outline" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m4 7 8 5.5L20 7"/>
+      </symbol>
+      <symbol id="icon-scholar" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M5.242 13.769 0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269ZM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/>
+      </symbol>
+      <symbol id="icon-orcid" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-rule="evenodd" d="M12 1.5A10.5 10.5 0 1 0 12 22.5A10.5 10.5 0 1 0 12 1.5ZM7.1 6.65a0.95 0.95 0 1 0 0 1.9a0.95 0.95 0 1 0 0-1.9ZM6.35 9.8h1.5v7.6h-1.5ZM9.9 9.8h3.3c3.1 0 4.65 1.55 4.65 3.8c0 2.25-1.55 3.8-4.65 3.8h-3.3ZM11.4 11.15v4.9h1.7c2.05 0 3.15-0.92 3.15-2.45c0-1.53-1.1-2.45-3.15-2.45Z"/>
+      </symbol>
+      <symbol id="icon-linkedin" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6.5 8.5a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM5 10.2h3v9.3H5v-9.3Zm4.9 0h2.85v1.3h.04c.4-.75 1.38-1.55 2.84-1.55 3.04 0 3.6 2 3.6 4.6v4.95h-3v-4.38c0-1.05-.02-2.4-1.46-2.4-1.46 0-1.69 1.14-1.69 2.32v4.46h-3v-9.3Z"/>
+      </symbol>
+      <symbol id="icon-quote" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M10.5 6.5v5.8c0 3.2-1.8 5.6-5.2 6.7l-.9-1.9c1.9-.7 2.9-2 3-3.6H4.2V6.5h6.3Zm9.3 0v5.8c0 3.2-1.8 5.6-5.2 6.7l-.9-1.9c1.9-.7 2.9-2 3-3.6h-3.2V6.5h6.3Z"/>
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M10 14 20 4M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+      </symbol>
+      <symbol id="icon-award" viewBox="0 0 24 24">
+        <circle cx="12" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.8 13.7 7.5 21l4.5-2.3 4.5 2.3-1.3-7.3"/>
+      </symbol>
+    </defs>
+  </svg>
   <!-- ── Celestia Interactive 3D Spiral Galaxy Full-Screen Backdrop ─────── -->
   <div id="celestiaStage" class="celestia-stage" aria-hidden="true">
     <canvas id="celestiaSky"></canvas>
@@ -51,7 +95,7 @@
           </svg>
         </button>
         <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle dark mode">
-          <i class="fa-solid fa-moon"></i>
+          <svg class="svg-icon" aria-hidden="true"><use href="#icon-moon"/></svg>
         </button>
         <button id="langToggle" class="lang-toggle" title="Switch language" aria-label="Switch language">中文</button>
       </div>
@@ -84,22 +128,22 @@
         <div class="email-pill">
           <span class="email-text">jiawei.tong.1@unimelb.edu.au</span>
           <button id="copyEmailBtn" class="copy-btn" data-email="jiawei.tong.1@unimelb.edu.au" title="Copy email" aria-label="Copy email address">
-            <i class="fa-regular fa-copy"></i>
+            <svg class="svg-icon" aria-hidden="true"><use href="#icon-copy"/></svg>
           </button>
         </div>
 
         <div class="social-icons">
           <a href="mailto:jiawei.tong.1@unimelb.edu.au" title="Email" aria-label="Email">
-            <i class="fa-solid fa-envelope"></i>
+            <svg class="svg-icon" aria-hidden="true"><use href="#icon-envelope-solid"/></svg>
           </a>
           <a href="https://scholar.google.com/citations?user=OdmybIkAAAAJ&hl=en" target="_blank" rel="noopener" title="Google Scholar" aria-label="Google Scholar">
-            <i class="ai ai-google-scholar"></i>
+            <svg class="svg-icon" aria-hidden="true"><use href="#icon-scholar"/></svg>
           </a>
           <a href="https://orcid.org/0009-0004-1548-5888" target="_blank" rel="noopener" title="ORCID" aria-label="ORCID">
-            <i class="ai ai-orcid"></i>
+            <svg class="svg-icon" aria-hidden="true"><use href="#icon-orcid"/></svg>
           </a>
           <a href="https://www.linkedin.com/in/jiawei-vincent-tong-32442018b/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">
-            <i class="fa-brands fa-linkedin-in"></i>
+            <svg class="svg-icon" aria-hidden="true"><use href="#icon-linkedin"/></svg>
           </a>
         </div>
       </div>
@@ -134,7 +178,7 @@
           </div>
 
           <a class="cv-request-btn" href="mailto:jiawei.tong.1@unimelb.edu.au?subject=CV%20Request%20-%20Jiawei%20Tong">
-            <i class="fa-regular fa-envelope"></i>
+            <svg class="svg-icon" aria-hidden="true"><use href="#icon-envelope-outline"/></svg>
             <span data-en="CV available upon request" data-zh="个人简历可邮件索取">CV available upon request</span>
           </a>
         </div>
@@ -236,7 +280,7 @@
             <p class="pub-authors"><strong>Jiawei Tong</strong>, Y. Zhu, J. Marx, T. Cui, L. Liu, &amp; O. Turel</p>
             <p class="pub-venue">ACIS 2026 Proceedings (Forthcoming)</p>
             <div class="pub-actions">
-              <button class="bib-btn" data-bib="tong_2026_friend"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="tong_2026_friend"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
 
@@ -249,9 +293,9 @@
             <p class="pub-venue">ACIS 2025 Proceedings</p>
             <div class="pub-actions">
               <a class="pub-action-link" href="https://aisel.aisnet.org/acis2025/69" target="_blank" rel="noopener">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-en="Paper" data-zh="论文链接">Paper</span>
+                <svg class="svg-icon" aria-hidden="true"><use href="#icon-external"/></svg> <span data-en="Paper" data-zh="论文链接">Paper</span>
               </a>
-              <button class="bib-btn" data-bib="tong_2025_better"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="tong_2025_better"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
 
@@ -264,9 +308,9 @@
             <p class="pub-venue">PACIS 2025 Proceedings</p>
             <div class="pub-actions">
               <a class="pub-action-link" href="https://aisel.aisnet.org/pacis2025/it_strategy/it_strategy/5" target="_blank" rel="noopener">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-en="Paper" data-zh="论文链接">Paper</span>
+                <svg class="svg-icon" aria-hidden="true"><use href="#icon-external"/></svg> <span data-en="Paper" data-zh="论文链接">Paper</span>
               </a>
-              <button class="bib-btn" data-bib="tong_2025_understanding"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="tong_2025_understanding"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
 
@@ -279,9 +323,9 @@
             <p class="pub-venue">ECIS 2025 Proceedings</p>
             <div class="pub-actions">
               <a class="pub-action-link" href="https://aisel.aisnet.org/ecis2025/human_ai/human_ai/2" target="_blank" rel="noopener">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-en="Paper" data-zh="论文链接">Paper</span>
+                <svg class="svg-icon" aria-hidden="true"><use href="#icon-external"/></svg> <span data-en="Paper" data-zh="论文链接">Paper</span>
               </a>
-              <button class="bib-btn" data-bib="tong_2025_bridging"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="tong_2025_bridging"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
 
@@ -294,9 +338,9 @@
             <p class="pub-venue">ACIS 2024 Proceedings</p>
             <div class="pub-actions">
               <a class="pub-action-link" href="https://aisel.aisnet.org/acis2024/25" target="_blank" rel="noopener">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-en="Paper" data-zh="论文链接">Paper</span>
+                <svg class="svg-icon" aria-hidden="true"><use href="#icon-external"/></svg> <span data-en="Paper" data-zh="论文链接">Paper</span>
               </a>
-              <button class="bib-btn" data-bib="tong_2024_combatting"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="tong_2024_combatting"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
 
@@ -309,9 +353,9 @@
             <p class="pub-venue">ACIS 2024 Proceedings</p>
             <div class="pub-actions">
               <a class="pub-action-link" href="https://aisel.aisnet.org/acis2024/146" target="_blank" rel="noopener">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-en="Paper" data-zh="论文链接">Paper</span>
+                <svg class="svg-icon" aria-hidden="true"><use href="#icon-external"/></svg> <span data-en="Paper" data-zh="论文链接">Paper</span>
               </a>
-              <button class="bib-btn" data-bib="mou_2024_effective"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="mou_2024_effective"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
 
@@ -324,9 +368,9 @@
             <p class="pub-venue">ACIS 2023 Proceedings</p>
             <div class="pub-actions">
               <a class="pub-action-link" href="https://aisel.aisnet.org/acis2023/42" target="_blank" rel="noopener">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-en="Paper" data-zh="论文链接">Paper</span>
+                <svg class="svg-icon" aria-hidden="true"><use href="#icon-external"/></svg> <span data-en="Paper" data-zh="论文链接">Paper</span>
               </a>
-              <button class="bib-btn" data-bib="tong_2023_anthropomorphism"><i class="fa-solid fa-quote-right"></i> BibTeX</button>
+              <button class="bib-btn" data-bib="tong_2023_anthropomorphism"><svg class="svg-icon" aria-hidden="true"><use href="#icon-quote"/></svg> BibTeX</button>
             </div>
           </li>
         </ul>
@@ -454,7 +498,7 @@
         <div class="awards-list">
           <div class="award-row">
             <div class="award-left">
-              <span class="award-icon"><i class="fa-solid fa-award"></i></span>
+              <span class="award-icon"><svg class="svg-icon" aria-hidden="true"><use href="#icon-award"/></svg></span>
               <div>
                 <div class="award-name" data-en="Melbourne Research Scholarship" data-zh="墨尔本研究奖学金">Melbourne Research Scholarship</div>
                 <div class="award-org" data-en="University of Melbourne" data-zh="墨尔本大学">University of Melbourne</div>
@@ -465,7 +509,7 @@
 
           <div class="award-row">
             <div class="award-left">
-              <span class="award-icon"><i class="fa-solid fa-award"></i></span>
+              <span class="award-icon"><svg class="svg-icon" aria-hidden="true"><use href="#icon-award"/></svg></span>
               <div>
                 <div class="award-name" data-en="Melbourne Graduate Scholarship" data-zh="墨尔本研究生奖学金">Melbourne Graduate Scholarship</div>
                 <div class="award-org" data-en="University of Melbourne" data-zh="墨尔本大学">University of Melbourne</div>
@@ -476,7 +520,7 @@
 
           <div class="award-row">
             <div class="award-left">
-              <span class="award-icon"><i class="fa-solid fa-award"></i></span>
+              <span class="award-icon"><svg class="svg-icon" aria-hidden="true"><use href="#icon-award"/></svg></span>
               <div>
                 <div class="award-name" data-en="Information Technology International Merit Scholarship" data-zh="信息技术国际优秀奖学金">Information Technology International Merit Scholarship</div>
                 <div class="award-org" data-en="Monash University" data-zh="莫纳什大学">Monash University</div>
